@@ -8,13 +8,8 @@ import (
 	"forum/templates"
 	"log"
 	"net/http"
-<<<<<<< HEAD
-	
-=======
-
 	"github.com/joho/godotenv"
-	_ "github.com/mattn/go-sqlite3"
->>>>>>> gavnyabera
+	_"github.com/mattn/go-sqlite3"
 )
 
 func main() {
