@@ -1,6 +1,6 @@
 # Forum
 
-A simple web forum built with Go, SQLite, HTML templates, and CSS.
+A lightweight web forum built with Go and SQLite that allows users to register, log in, create posts, and participate in discussions through a simple, responsive interface.
 
 ## Project Structure
 
@@ -30,14 +30,12 @@ forum/
 
 ## Requirements
 
-- Go 1.22+ (or your project version)
-- SQLite
+* Go
+* SQLite
 
 ## Running the Project
 
 ```bash
-git clone <repository-url>
-cd forum
 go run .
 ```
 
@@ -49,7 +47,7 @@ make
 
 ## Technologies
 
-- Go
-- SQLite
-- HTML Templates
-- CSS
+* Go
+* SQLite
+* HTML Templates
+* CSS
