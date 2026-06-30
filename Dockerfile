@@ -1,32 +1,40 @@
+# -------------------------
 # Build stage
-FROM golang:1.22-alpine AS builder
+# -------------------------
+FROM golang:1.25-alpine AS builder
 
-RUN apk add --no-cache git
+RUN apk add --no-cache git gcc musl-dev sqlite-dev
 
 WORKDIR /app
 
-# Copy go mod files
+# Dependencies (cached layer)
 COPY go.mod go.sum ./
 RUN go mod download
 
-# Copy source code
+# Source code
 COPY . .
 
-# Build the application
-RUN CGO_ENABLED=1 GOOS=linux go build -a -installsuffix cgo -o server .
+# Build binary
+RUN CGO_ENABLED=1 GOOS=linux go build -o server .
 
-# Run stage
+# -------------------------
+# Runtime stage
+# -------------------------
 FROM alpine:latest
 
-RUN apk --no-cache add ca-certificates sqlite
+RUN apk add --no-cache ca-certificates sqlite-libs
 
-WORKDIR /root/
+WORKDIR /app
 
-# Copy the binary from builder
+# App binary
 COPY --from=builder /app/server .
 
-# Expose port
+# Templates (IMPORTANT FIX)
+COPY --from=builder /app/templates ./templates
+COPY --from=builder /app/static ./static
+# Env file (only if your app requires godotenv.Load())
+COPY .env .
+
 EXPOSE 8080
 
-# Run the binary
 CMD ["./server"]
