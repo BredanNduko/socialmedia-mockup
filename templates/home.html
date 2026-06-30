@@ -1,0 +1,80 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+{{if .Title}}
+<h2>{{.Title}}</h2>
+<p><a href="/">&#8592; Back to all posts</a></p>
+{{else}}
+<h2>Recent Posts</h2>
+<div class="category-filter">
+    <a href="/" class="category-btn active">All</a>
+    <a href="/category/General" class="category-btn">General</a>
+    <a href="/category/Technology" class="category-btn">Technology</a>
+    <a href="/category/Sports" class="category-btn">Sports</a>
+    <a href="/category/Music" class="category-btn">Music</a>
+    <a href="/category/Movies" class="category-btn">Movies</a>
+</div>
+{{end}}
+{{range .Posts}}
+<div class="card">
+    <h3><a href="/post/{{.ID}}">{{.Title}}</a></h3>
+    <p>By {{.AuthorName}} in {{.CategoryName}} &middot; {{.CreatedAt}}</p>
+    <p>{{.Content}}</p>
+    <div class="post-actions">
+        <form method="POST" action="/post/{{.ID}}/like" class="like-form" data-post-id="{{.ID}}">
+            <button type="submit" class="like-btn {{if .LikedByCurrentUser}}liked{{end}}" id="like-btn-{{.ID}}">
+                <span class="heart">&#10084;</span>
+                <span class="like-text">{{if .LikedByCurrentUser}}Liked{{else}}Like{{end}}</span>
+            </button>
+        </form>
+        <span class="like-count" id="like-count-{{.ID}}">{{.LikeCount}} likes</span>
+        <a href="/post/{{.ID}}" class="btn btn-small">View Replies ({{.ReplyCount}})</a>
+    </div>
+</div>
+{{else}}
+<p>No posts found.</p>
+{{end}}
+{{end}}
+
+<script>
+document.querySelectorAll('.like-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const postId = form.dataset.postId;
+        const btn = document.getElementById('like-btn-' + postId);
+        const countEl = document.getElementById('like-count-' + postId);
+        
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin',
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                
+                // Update count
+                countEl.textContent = data.like_count + ' likes';
+                
+                // Update button state
+                if (data.liked) {
+                    btn.classList.add('liked');
+                    btn.querySelector('.like-text').textContent = 'Liked';
+                } else {
+                    btn.classList.remove('liked');
+                    btn.querySelector('.like-text').textContent = 'Like';
+                }
+                
+                // Animate
+                btn.classList.add('animate');
+                setTimeout(() => btn.classList.remove('animate'), 600);
+            }
+        } catch (err) {
+            console.error('Error liking post:', err);
+        }
+    });
+});
+</script>
