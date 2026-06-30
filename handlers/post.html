@@ -1,0 +1,42 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<div class="card">
+    <h2>{{.Post.Title}}</h2>
+    <p>By {{.Post.AuthorName}} in {{.Post.CategoryName}} &middot; {{.Post.CreatedAt}}</p>
+    <p>{{.Post.Content}}</p>
+    
+    <div class="post-actions">
+        <form method="POST" action="/post/{{.Post.ID}}/like" class="like-form" data-post-id="{{.Post.ID}}">
+            <button type="submit" class="like-btn {{if .Post.LikedByCurrentUser}}liked{{end}}" id="like-btn-{{.Post.ID}}">
+                <span class="heart">&#10084;</span>
+                <span class="like-text">{{if .Post.LikedByCurrentUser}}Liked{{else}}Like{{end}}</span>
+            </button>
+        </form>
+        <span class="like-count" id="like-count-{{.Post.ID}}">{{.Post.LikeCount}} likes</span>
+    </div>
+</div>
+
+<h3>Replies ({{len .Replies}})</h3>
+{{range .Replies}}
+<div class="card reply">
+    <div class="reply-header">
+        <strong>{{.AuthorName}}</strong>
+        <span class="reply-time">&middot; {{.CreatedAt}}</span>
+    </div>
+    <p>{{.Content}}</p>
+    <div class="reply-actions">
+        <form method="POST" action="/reply/{{.ID}}/like" class="reply-like-form" data-reply-id="{{.ID}}">
+            <button type="submit" class="like-btn small {{if .LikedByCurrentUser}}liked{{end}}" id="reply-like-btn-{{.ID}}">
+                <span class="heart">&#10084;</span>
+                <span class="like-text">{{if .LikedByCurrentUser}}Liked{{else}}Like{{end}}</span>
+            </button>
+        </form>
+        <span class="like-count" id="reply-like-count-{{.ID}}">{{.LikeCount}} likes</span>
+    </div>
+</div>
+{{else}}
+<div class="card">
+    <p>No replies yet. Be the first to comment!</p>
+</div>
+{{end}}
