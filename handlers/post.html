@@ -40,3 +40,92 @@
     <p>No replies yet. Be the first to comment!</p>
 </div>
 {{end}}
+
+{{if .User}}
+<div class="card">
+    <h3>Add Reply</h3>
+    <form method="POST" action="/post/{{.Post.ID}}/reply">
+        <textarea name="content" rows="4" placeholder="Write your reply..." required></textarea>
+        <button type="submit" class="btn">Post Reply</button>
+    </form>
+</div>
+{{else}}
+<div class="card">
+    <p><a href="/login">Login</a> to reply.</p>
+</div>
+{{end}}
+
+<p><a href="/" class="btn btn-back">&#8592; Back to Home</a></p>
+
+<script>
+document.querySelectorAll('.like-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const postId = form.dataset.postId;
+        const btn = document.getElementById('like-btn-' + postId);
+        const countEl = document.getElementById('like-count-' + postId);
+        
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin',
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                countEl.textContent = data.like_count + ' likes';
+                if (data.liked) {
+                    btn.classList.add('liked');
+                    btn.querySelector('.like-text').textContent = 'Liked';
+                } else {
+                    btn.classList.remove('liked');
+                    btn.querySelector('.like-text').textContent = 'Like';
+                }
+                btn.classList.add('animate');
+                setTimeout(() => btn.classList.remove('animate'), 600);
+            }
+        } catch (err) {
+            console.error('Error liking post:', err);
+        }
+    });
+});
+
+document.querySelectorAll('.reply-like-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const replyId = form.dataset.replyId;
+        const btn = document.getElementById('reply-like-btn-' + replyId);
+        const countEl = document.getElementById('reply-like-count-' + replyId);
+        
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                credentials: 'same-origin',
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                countEl.textContent = data.like_count + ' likes';
+                if (data.liked) {
+                    btn.classList.add('liked');
+                    btn.querySelector('.like-text').textContent = 'Liked';
+                } else {
+                    btn.classList.remove('liked');
+                    btn.querySelector('.like-text').textContent = 'Like';
+                }
+                btn.classList.add('animate');
+                setTimeout(() => btn.classList.remove('animate'), 600);
+            }
+        } catch (err) {
+            console.error('Error liking reply:', err);
+        }
+    });
+});
+</script>
+{{end}}
