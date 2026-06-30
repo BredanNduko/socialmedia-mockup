@@ -1,82 +1,109 @@
-package middleware
+package handlers
 
 import (
-	"context"
 	"database/sql"
+	"fmt"
 	"forum/models"
+	"forum/templates"
 	"net/http"
-	"strconv"
 	"time"
+
+	"golang.org/x/crypto/bcrypt"
 )
 
-type contextKey string
+func RegisterHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			templates.Render(w, "register.html", nil)
+			return
+		}
 
-const userKey contextKey = "user"
+		if r.Method == http.MethodPost {
+			firstName := r.FormValue("first_name")
+			lastName := r.FormValue("last_name")
+			email := r.FormValue("email")
+			password := r.FormValue("password")
 
-func AuthMiddleware(db *sql.DB) func(http.Handler) http.Handler {
-	return func(next http.Handler) http.Handler {
-		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			cookie, err := r.Cookie("user_id")
-			if err != nil {
-				next.ServeHTTP(w, r)
+			// Server-side validation
+			if firstName == "" || lastName == "" || email == "" || password == "" {
+				templates.Render(w, "register.html", map[string]interface{}{"Error": "All fields are required"})
 				return
 			}
 
-			userID, err := strconv.Atoi(cookie.Value)
+			if len(password) < 6 {
+				templates.Render(w, "register.html", map[string]interface{}{"Error": "Password must be at least 6 characters"})
+				return
+			}
+
+			hashedPassword, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 			if err != nil {
-				next.ServeHTTP(w, r)
+				templates.Render(w, "register.html", map[string]interface{}{"Error": "Failed to hash password"})
+				return
+			}
+
+			_, err = db.Exec("INSERT INTO users (first_name, last_name, email, password) VALUES (?, ?, ?, ?)",
+				firstName, lastName, email, string(hashedPassword))
+			if err != nil {
+				templates.Render(w, "register.html", map[string]interface{}{"Error": "Email already exists"})
+				return
+			}
+
+			http.Redirect(w, r, "/login", http.StatusSeeOther)
+		}
+	}
+}
+
+func LoginHandler(db *sql.DB) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet {
+			templates.Render(w, "login.html", nil)
+			return
+		}
+
+		if r.Method == http.MethodPost {
+			email := r.FormValue("email")
+			password := r.FormValue("password")
+
+			// Server-side validation
+			if email == "" || password == "" {
+				templates.Render(w, "login.html", map[string]interface{}{"Error": "Email and password are required"})
 				return
 			}
 
 			var user models.User
-			err = db.QueryRow("SELECT id, first_name, last_name, email, last_seen FROM users WHERE id = ?", userID).
-				Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email, &user.LastSeen)
+			err := db.QueryRow("SELECT id, first_name, last_name, email, password FROM users WHERE email = ?", email).
+				Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email, &user.Password)
 			if err != nil {
-				// Fallback for databases without last_seen column
-				err = db.QueryRow("SELECT id, first_name, last_name, email FROM users WHERE id = ?", userID).
-					Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email)
-				if err != nil {
-					next.ServeHTTP(w, r)
-					return
-				}
+				templates.Render(w, "login.html", map[string]interface{}{"Error": "Invalid email or password"})
+				return
 			}
 
-			// Update last_seen
-			_, _ = db.Exec("UPDATE users SET last_seen = ? WHERE id = ?", time.Now(), userID)
+			err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
+			if err != nil {
+				templates.Render(w, "login.html", map[string]interface{}{"Error": "Invalid email or password"})
+				return
+			}
 
-			ctx := context.WithValue(r.Context(), userKey, &user)
-			next.ServeHTTP(w, r.WithContext(ctx))
+			http.SetCookie(w, &http.Cookie{
+				Name:    "user_id",
+				Value:   fmt.Sprintf("%d", user.ID),
+				Expires: time.Now().Add(24 * time.Hour),
+				Path:    "/",
+			})
+
+			http.Redirect(w, r, "/", http.StatusSeeOther)
+		}
+	}
+}
+
+func LogoutHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		http.SetCookie(w, &http.Cookie{
+			Name:    "user_id",
+			Value:   "",
+			Expires: time.Now().Add(-1 * time.Hour),
+			Path:    "/",
 		})
+		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
-}
-
-func GetUserFromContext(ctx context.Context) *models.User {
-	if user, ok := ctx.Value(userKey).(*models.User); ok {
-		return user
-	}
-	return nil
-}
-
-func FormatLastSeen(lastSeen time.Time) string {
-	now := time.Now()
-	diff := now.Sub(lastSeen)
-
-	if diff < time.Minute {
-		return "Active now"
-	}
-	if diff < time.Hour {
-		minutes := int(diff.Minutes())
-		if minutes == 1 {
-			return "Active 1 min ago"
-		}
-		return "Active " + strconv.Itoa(minutes) + " mins ago"
-	}
-	if diff < 24*time.Hour {
-		hours := int(diff.Hours())
-		if hours == 1 {
-			return "Active 1 hour ago"
-		}
-		return "Active " + strconv.Itoa(hours) + " hours ago"
-	}
-	return "Last seen " + lastSeen.Format("Jan 2, 2006")
 }
