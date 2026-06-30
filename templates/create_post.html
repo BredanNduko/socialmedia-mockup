@@ -1,0 +1,21 @@
+{{template "base.html" .}}
+
+{{define "content"}}
+<h2>Create New Post</h2>
+{{if .Error}}
+    <p style="color: red;">{{.Error}}</p>
+{{end}}
+<form method="POST" action="/create-post">
+    <label>Title</label>
+    <input type="text" name="title" required>
+    <label>Category</label>
+    <select name="category_id" required>
+        {{range .Categories}}
+        <option value="{{.ID}}">{{.Name}}</option>
+        {{end}}
+    </select>
+    <label>Content</label>
+    <textarea name="content" rows="6" required></textarea>
+    <button type="submit">Post</button>
+</form>
+{{end}}
