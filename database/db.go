@@ -1,41 +1,74 @@
 package database
 
 import (
-	"database/sql"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"io"
 	"log"
-
-	_ "github.com/mattn/go-sqlite3"
+	"net/http"
+	"os"
 )
 
-var DB *sql.DB
+var SupabaseURL string
+var SupabaseKey string
+var HTTPClient *http.Client
 
-func InitDB() {
+func InitSupabase() {
+	SupabaseURL = os.Getenv("SUPABASE_URL")
+	SupabaseKey = os.Getenv("SUPABASE_SERVICE_ROLE_KEY")
 
-	var err error
-
-	DB, err = sql.Open("sqlite3", "./forum.db")
-
-	if err != nil {
-		log.Fatal(err)
+	if SupabaseURL == "" || SupabaseKey == "" {
+		log.Fatal("SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set")
 	}
 
-	createUsersTable()
+	HTTPClient = &http.Client{}
+	fmt.Println("Connected to Supabase")
 }
 
-func createUsersTable() {
+func SupabaseRequest(method, path string, body interface{}) ([]byte, error) {
+	var reqBody []byte
+	var err error
 
-	query := `
-	CREATE TABLE IF NOT EXISTS users (
-		id INTEGER PRIMARY KEY AUTOINCREMENT,
-		first_name TEXT,
-		last_name TEXT,
-		email TEXT UNIQUE,
-		password TEXT
-	);`
-
-	_, err := DB.Exec(query)
-
-	if err != nil {
-		log.Fatal(err)
+	if body != nil {
+		reqBody, err = json.Marshal(body)
+		if err != nil {
+			return nil, err
+		}
 	}
+
+	req, err := http.NewRequest(
+		method,
+		SupabaseURL+"/rest/v1"+path,
+		bytes.NewBuffer(reqBody),
+	)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Set("apikey", SupabaseKey)
+	req.Header.Set("Authorization", "Bearer "+SupabaseKey)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Prefer", "return=representation")
+
+	resp, err := HTTPClient.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+
+	respBody, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode >= 400 {
+		return nil, fmt.Errorf(
+			"supabase error %d: %s",
+			resp.StatusCode,
+			string(respBody),
+		)
+	}
+
+	return respBody, nil
 }
