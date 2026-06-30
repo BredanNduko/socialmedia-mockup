@@ -1,0 +1,3 @@
+SUPABASE_URL=https://ziclsiaavmnjqzohiwzm.supabase.co
+# Use the service role key from Supabase Settings > API > Service Role Key
+SUPABASE_SERVICE_ROLE_KEY=your_service_role_key_here
