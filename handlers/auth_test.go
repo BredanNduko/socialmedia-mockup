@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"golang.org/x/crypto/bcrypt"
 	_ "github.com/mattn/go-sqlite3"
+	"golang.org/x/crypto/bcrypt"
 )
 
 func setupTestDB(t *testing.T) *sql.DB {
@@ -194,7 +194,7 @@ func TestLoginHandler(t *testing.T) {
 			cookies := w.Result().Cookies()
 			foundCookie := false
 			for _, cookie := range cookies {
-				if cookie.Name == "user_id" {
+				if cookie.Name == "session" {
 					foundCookie = true
 					break
 				}

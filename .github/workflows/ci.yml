@@ -1,0 +1,28 @@
+name: CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - run: go mod tidy -diff
+      - run: go vet ./...
+      - run: go test ./...
+      - name: Register, sign in and post on a running server
+        run: |
+          go build -o server . && ./server & 
+          for i in $(seq 60); do curl -sf localhost:8080/ > /dev/null && break; sleep 2; done
+          site=localhost:8080
+          curl -sf -d 'first_name=Ada&last_name=Test&email=ada@example.com&password=forum-pass' $site/register
+          curl -sf -o /dev/null -c jar -d 'email=ada@example.com&password=forum-pass' $site/login
+          grep -q session jar
+          curl -sf -o /dev/null -b jar -d 'title=Hello+forum&content=First+post&category_id=1&category=1' $site/create-post
+          curl -sf $site/ | grep -q 'Hello forum'
+          echo "A made-up cookie must not sign anyone in"
+          curl -s -b 'user_id=1; session=1' $site/ | grep -qi 'logout' && exit 1 || true

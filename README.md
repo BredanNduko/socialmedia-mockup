@@ -2,52 +2,31 @@
 
 A lightweight web forum built with Go and SQLite that allows users to register, log in, create posts, and participate in discussions through a simple, responsive interface.
 
-## Project Structure
+Built by a team of four at Zone01 Kisumu.
 
-```text
-forum/
-├── database/
-│   ├── db.go
-│   └── forum.db
-├── models/
-│   └── user.go
-├── static/
-│   └── style.css
-├── templates/
-│   ├── 404.html
-│   ├── base.html
-│   ├── create_post.html
-│   ├── home.html
-│   ├── login.html
-│   ├── post.html
-│   ├── register.html
-│   └── templates.go
-├── go.mod
-├── go.sum
-├── main.go
-└── Makefile
-```
+## Run it
 
-## Requirements
-
-* Go
-* SQLite
-
-## Running the Project
+You need Go 1.25 or newer and a C compiler (for SQLite).
 
 ```bash
-go run .
+go run .        # http://localhost:8080
+go test ./...
 ```
 
-Or, if using the Makefile:
+The database, `forum.db`, is created the first time you start it. Set `PORT` to use another port.
+
+With Docker:
 
 ```bash
-make
+make docker-build
+make docker-run
 ```
 
-## Technologies
+## What's inside
 
-* Go
-* SQLite
-* HTML Templates
-* CSS
+| Folder | What it does |
+| --- | --- |
+| `handlers/` | Pages for accounts, posts, replies, likes and categories |
+| `middleware/` | Sessions and the signed-in user |
+| `models/` | Users, posts and replies |
+| `templates/`, `static/` | HTML and CSS |

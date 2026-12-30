@@ -32,8 +32,6 @@ COPY --from=builder /app/server .
 # Templates (IMPORTANT FIX)
 COPY --from=builder /app/templates ./templates
 COPY --from=builder /app/static ./static
-# Env file (only if your app requires godotenv.Load())
-COPY .env .
 
 EXPOSE 8080
 

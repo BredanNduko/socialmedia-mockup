@@ -2,11 +2,10 @@ package handlers
 
 import (
 	"database/sql"
-	"fmt"
+	"forum/middleware"
 	"forum/models"
 	"forum/templates"
 	"net/http"
-	"time"
 
 	"golang.org/x/crypto/bcrypt"
 )
@@ -84,13 +83,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 				return
 			}
 
-			http.SetCookie(w, &http.Cookie{
-				Name:    "user_id",
-				Value:   fmt.Sprintf("%d", user.ID),
-				Expires: time.Now().Add(24 * time.Hour),
-				Path:    "/",
-			})
-
+			middleware.StartSession(w, r, user.ID)
 			http.Redirect(w, r, "/", http.StatusSeeOther)
 		}
 	}
@@ -98,12 +91,7 @@ func LoginHandler(db *sql.DB) http.HandlerFunc {
 
 func LogoutHandler() http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		http.SetCookie(w, &http.Cookie{
-			Name:    "user_id",
-			Value:   "",
-			Expires: time.Now().Add(-1 * time.Hour),
-			Path:    "/",
-		})
+		middleware.EndSession(w, r)
 		http.Redirect(w, r, "/", http.StatusSeeOther)
 	}
 }

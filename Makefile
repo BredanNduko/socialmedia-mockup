@@ -1,10 +1,10 @@
 .PHONY: build run test clean docker-build docker-run
 
 build:
-	go build -o bin/server ./main.go
+	go build -o bin/server .
 
 run:
-	go run main.go
+	go run .
 
 test:
 	go test -v ./...
@@ -17,7 +17,7 @@ docker-build:
 	docker build -t forum-app .
 
 docker-run:
-	docker-compose up -d
+	docker run -p 8080:8080 forum-app
 
 docker-stop:
 	docker-compose down

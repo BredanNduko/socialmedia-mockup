@@ -47,6 +47,12 @@ func TestAuthMiddleware(t *testing.T) {
 
 	middleware := AuthMiddleware(db)
 
+	signIn := func(userID int) string {
+		w := httptest.NewRecorder()
+		StartSession(w, httptest.NewRequest(http.MethodPost, "/login", nil), userID)
+		return w.Result().Cookies()[0].Value
+	}
+
 	tests := []struct {
 		name           string
 		cookieValue    string
@@ -67,13 +73,19 @@ func TestAuthMiddleware(t *testing.T) {
 		},
 		{
 			name:           "valid cookie",
-			cookieValue:    "1",
+			cookieValue:    signIn(1),
 			expectedUserID: 1,
 			expectUser:     true,
 		},
 		{
 			name:           "non-existent user",
-			cookieValue:    "999",
+			cookieValue:    signIn(999),
+			expectedUserID: 0,
+			expectUser:     false,
+		},
+		{
+			name:           "a user number is not a session",
+			cookieValue:    "1",
 			expectedUserID: 0,
 			expectUser:     false,
 		},
@@ -84,7 +96,7 @@ func TestAuthMiddleware(t *testing.T) {
 			req := httptest.NewRequest(http.MethodGet, "/", nil)
 			if tt.cookieValue != "" {
 				req.AddCookie(&http.Cookie{
-					Name:  "user_id",
+					Name:  "session",
 					Value: tt.cookieValue,
 				})
 			}
@@ -140,7 +152,7 @@ func TestFormatLastSeen(t *testing.T) {
 		{
 			name:     "last seen yesterday",
 			lastSeen: time.Now().Add(-25 * time.Hour),
-			expected: "Last seen " + time.Now().Add(-25 * time.Hour).Format("Jan 2, 2006"),
+			expected: "Last seen " + time.Now().Add(-25*time.Hour).Format("Jan 2, 2006"),
 		},
 	}
 

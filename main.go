@@ -2,25 +2,17 @@ package main
 
 import (
 	"database/sql"
-	"forum/database"
 	"forum/handlers"
 	"forum/middleware"
 	"forum/templates"
 	"log"
 	"net/http"
+	"os"
 
-	"github.com/joho/godotenv"
 	_ "github.com/mattn/go-sqlite3"
 )
 
 func main() {
-	err := godotenv.Load()
-	if err != nil {
-		log.Fatal("Error loading .env file")
-	}
-
-	database.InitSupabase()
-
 	db, err := sql.Open("sqlite3", "./forum.db")
 	if err != nil {
 		log.Fatal(err)
@@ -109,8 +101,12 @@ func main() {
 	// Apply middleware
 	handler := middleware.AuthMiddleware(db)(mux)
 
-	log.Println("Server running on :8080")
-	err = http.ListenAndServe(":8080", handler)
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+	log.Println("Server running on :" + port)
+	err = http.ListenAndServe(":"+port, handler)
 	if err != nil {
 		log.Fatal(err)
 	}

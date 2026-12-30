@@ -16,20 +16,14 @@ const userKey contextKey = "user"
 func AuthMiddleware(db *sql.DB) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			cookie, err := r.Cookie("user_id")
-			if err != nil {
-				next.ServeHTTP(w, r)
-				return
-			}
-
-			userID, err := strconv.Atoi(cookie.Value)
-			if err != nil {
+			userID, ok := signedInUser(r)
+			if !ok {
 				next.ServeHTTP(w, r)
 				return
 			}
 
 			var user models.User
-			err = db.QueryRow("SELECT id, first_name, last_name, email, last_seen FROM users WHERE id = ?", userID).
+			err := db.QueryRow("SELECT id, first_name, last_name, email, last_seen FROM users WHERE id = ?", userID).
 				Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email, &user.LastSeen)
 			if err != nil {
 				// Fallback for databases without last_seen column
