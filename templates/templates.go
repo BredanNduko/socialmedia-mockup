@@ -1,12 +1,18 @@
 package templates
 
 import (
+	"embed"
 	"html/template"
 	"net/http"
 	"sync"
 
 	"forum/middleware"
 )
+
+// The pages are built into the program, so it can be started from any folder.
+//
+//go:embed *.html
+var files embed.FS
 
 var (
 	templates = map[string]*template.Template{}
@@ -27,7 +33,7 @@ func getTemplate(name string) *template.Template {
 	// Parse base.html + the specific page template together
 	tmpl, err := template.New("base.html").Funcs(template.FuncMap{
 		"formatLastSeen": middleware.FormatLastSeen,
-	}).ParseFiles("templates/base.html", "templates/"+name)
+	}).ParseFS(files, "base.html", name)
 	if err != nil {
 		panic(err)
 	}
