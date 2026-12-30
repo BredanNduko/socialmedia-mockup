@@ -1,22 +1,22 @@
 {{template "base.html" .}}
 
+{{define "title"}}Create an account | Forum{{end}}
+
+{{define "heading"}}<h1>Create an account</h1>{{end}}
+
 {{define "content"}}
-<div class="auth-container">
-    <h2>Register</h2>
-    {{if .Error}}
-        <p style="color: red;">{{.Error}}</p>
-    {{end}}
-    <form method="POST" action="/register">
-        <label>First Name</label>
-        <input type="text" name="first_name" required>
-        <label>Last Name</label>
-        <input type="text" name="last_name" required>
-        <label>Email</label>
-        <input type="email" name="email" required>
-        <label>Password</label>
-        <input type="password" name="password" required>
-        <button type="submit">Register</button>
-    </form>
-    <p>Already have an account? <a href="/login">Login</a></p>
-</div>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<form method="POST" action="/register" class="fields">
+    <input type="hidden" name="next" value="{{.Next}}">
+    <label for="first">First name</label>
+    <input id="first" name="first_name" value="{{.FirstName}}" autocomplete="given-name" required>
+    <label for="last">Last name</label>
+    <input id="last" name="last_name" value="{{.LastName}}" autocomplete="family-name" required>
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{.Email}}" autocomplete="email" required>
+    <label for="password">Password, at least 6 characters</label>
+    <input id="password" type="password" name="password" minlength="6" maxlength="72" autocomplete="new-password" required>
+    <button class="button">Create account</button>
+</form>
+<p>Have an account? <a href="/login?next={{.Next}}">Log in</a></p>
 {{end}}

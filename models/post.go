@@ -7,38 +7,25 @@ type Category struct {
 	Name string
 }
 
+// Post is a post together with what its page shows about it.
 type Post struct {
-	ID         int
-	UserID     int
-	CategoryID int
-	Title      string
-	Content    string
-	CreatedAt  time.Time
-}
-
-type PostWithMeta struct {
-	ID                 int
-	Title              string
-	Content            string
-	CreatedAt          string
-	AuthorFirstName    string
-	AuthorLastName     string
-	AuthorName         string
-	CategoryName       string
-	ReplyCount         int
-	LikeCount          int
-	LikedByCurrentUser bool
+	ID             int
+	Title          string
+	Content        string
+	CreatedAt      time.Time
+	AuthorName     string
+	AuthorLastSeen time.Time
+	Category       string
+	ReplyCount     int
+	LikeCount      int
+	Liked          bool // by the person looking at it
 }
 
 type Reply struct {
-	ID                 int
-	PostID             int
-	UserID             int
-	Content            string
-	CreatedAt          string
-	AuthorFirstName    string
-	AuthorLastName     string
-	AuthorName         string
-	LikeCount          int
-	LikedByCurrentUser bool
+	ID         int
+	Content    string
+	CreatedAt  time.Time
+	AuthorName string
+	LikeCount  int
+	Liked      bool
 }

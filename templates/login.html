@@ -1,18 +1,18 @@
 {{template "base.html" .}}
 
+{{define "title"}}Log in | Forum{{end}}
+
+{{define "heading"}}<h1>Log in</h1>{{end}}
+
 {{define "content"}}
-<div class="auth-container">
-    <h2>Login</h2>
-    {{if .Error}}
-        <p style="color: red;">{{.Error}}</p>
-    {{end}}
-    <form method="POST" action="/login">
-        <label>Email</label>
-        <input type="email" name="email" required>
-        <label>Password</label>
-        <input type="password" name="password" required>
-        <button type="submit">Login</button>
-    </form>
-    <p>Don't have an account? <a href="/register">Register</a></p>
-</div>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<form method="POST" action="/login" class="fields">
+    <input type="hidden" name="next" value="{{.Next}}">
+    <label for="email">Email</label>
+    <input id="email" type="email" name="email" value="{{.Email}}" autocomplete="email" required>
+    <label for="password">Password</label>
+    <input id="password" type="password" name="password" autocomplete="current-password" required>
+    <button class="button">Log in</button>
+</form>
+<p>New here? <a href="/register?next={{.Next}}">Create an account</a></p>
 {{end}}

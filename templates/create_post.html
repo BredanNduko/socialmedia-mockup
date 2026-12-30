@@ -1,21 +1,22 @@
 {{template "base.html" .}}
 
+{{define "title"}}Write a post | Forum{{end}}
+
+{{define "heading"}}<h1>Write a post</h1>{{end}}
+
 {{define "content"}}
-<h2>Create New Post</h2>
-{{if .Error}}
-    <p style="color: red;">{{.Error}}</p>
-{{end}}
-<form method="POST" action="/create-post">
-    <label>Title</label>
-    <input type="text" name="title" required>
-    <label>Category</label>
-    <select name="category_id" required>
+{{with .Error}}<p class="error" role="alert">{{.}}</p>{{end}}
+<form method="POST" action="/create-post" class="fields">
+    <label for="title">Title</label>
+    <input id="title" name="title" value="{{.TitleText}}" minlength="3" maxlength="150" required>
+    <label for="category">Category</label>
+    <select id="category" name="category_id" required>
         {{range .Categories}}
-        <option value="{{.ID}}">{{.Name}}</option>
+        <option value="{{.ID}}"{{if eq .Name $.Chosen}} selected{{end}}>{{.Name}}</option>
         {{end}}
     </select>
-    <label>Content</label>
-    <textarea name="content" rows="6" required></textarea>
-    <button type="submit">Post</button>
+    <label for="content">What do you want to say?</label>
+    <textarea id="content" name="content" rows="8" minlength="10" required>{{.Content}}</textarea>
+    <button class="button">Post</button>
 </form>
 {{end}}

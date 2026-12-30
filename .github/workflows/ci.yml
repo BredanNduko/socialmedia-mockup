@@ -14,6 +14,7 @@ jobs:
       - run: go mod tidy -diff
       - run: go vet ./...
       - run: go test ./...
+      - run: ./web/build.sh
       - name: Register, sign in and post on a running server
         run: |
           go build -o server . && ./server & 
@@ -25,4 +26,4 @@ jobs:
           curl -sf -o /dev/null -b jar -d 'title=Hello+forum&content=First+post&category_id=1&category=1' $site/create-post
           curl -sf $site/ | grep -q 'Hello forum'
           echo "A made-up cookie must not sign anyone in"
-          curl -s -b 'user_id=1; session=1' $site/ | grep -qi 'logout' && exit 1 || true
+          curl -s -b 'user_id=1; session=1' $site/ | grep -qi 'log out' && exit 1 || true

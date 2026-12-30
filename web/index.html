@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forum</title>
+<meta name="description" content="A small forum written in Go with SQLite. Read, post, reply and like.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231d2433' d='M4 4h24v18H16l-7 7v-7H4z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<style>
+  .demo { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; padding: 0.25rem max(1.25rem, calc(50% - 23rem)); background: #ffdf8a; color: #1d2433; font-size: 0.9375rem; }
+  .demo p { margin-right: auto; padding: 0.375rem 0; }
+  .demo label { display: flex; align-items: center; gap: 0.5rem; }
+  .demo select, .demo button { min-height: 2.75rem; border: 0; background: none; font-weight: 650; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="demo">
+  <p>Demo. The Go server and its database run in this page, for you only.</p>
+  <label>You are <select id="who" disabled>
+    <option value="0">a visitor</option>
+    <option value="1">Amina</option>
+    <option value="2">Brian</option>
+    <option value="3">Carol</option>
+    <option value="4">David</option>
+  </select></label>
+  <button id="again" type="button">Start over</button>
+</div>
+<div id="page"><main><p id="status" role="status">Starting the forum…</p></main></div>
+<script src="sql-wasm-browser.js"></script>
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,4 +1,7 @@
 *.db
+*.db-shm
+*.db-wal
 .env
 bin/
-server
+dist-demo/
+/server

@@ -1,38 +1,16 @@
-# -------------------------
-# Build stage
-# -------------------------
-FROM golang:1.25-alpine AS builder
-
-RUN apk add --no-cache git gcc musl-dev sqlite-dev
-
+FROM golang:1.25-alpine AS build
+RUN apk add --no-cache gcc musl-dev
 WORKDIR /app
-
-# Dependencies (cached layer)
 COPY go.mod go.sum ./
 RUN go mod download
-
-# Source code
 COPY . .
+RUN CGO_ENABLED=1 go build -o /server .
 
-# Build binary
-RUN CGO_ENABLED=1 GOOS=linux go build -o server .
-
-# -------------------------
-# Runtime stage
-# -------------------------
-FROM alpine:latest
-
-RUN apk add --no-cache ca-certificates sqlite-libs
-
-WORKDIR /app
-
-# App binary
-COPY --from=builder /app/server .
-
-# Templates (IMPORTANT FIX)
-COPY --from=builder /app/templates ./templates
-COPY --from=builder /app/static ./static
-
+FROM alpine:3
+RUN adduser -D forum && mkdir /data && chown forum /data
+COPY --from=build /server /server
+USER forum
+# The database is kept in /data. Mount a volume there to keep it between runs.
+WORKDIR /data
 EXPOSE 8080
-
-CMD ["./server"]
+CMD ["/server"]

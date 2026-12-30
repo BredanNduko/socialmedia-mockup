@@ -2,31 +2,36 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Forum</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{block "title" .}}Forum{{end}}</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%231d2433' d='M4 4h24v18H16l-7 7v-7H4z'/%3E%3C/svg%3E">
     <link rel="stylesheet" href="/static/style.css">
+    <script src="/static/app.js" defer></script>
 </head>
-<body>
+<body{{with .Category}} data-category="{{.}}"{{end}}>
+    <a class="skip" href="#main">Skip to content</a>
     <header>
-        <h1><a href="/" style="color: white; text-decoration: none;">Forum</a></h1>
-        <nav>
+        <div class="bar">
+            <a class="name" href="/">Forum</a>
+            <nav aria-label="Account">
+                {{if .User}}
+                <a href="/my-posts"{{if .Mine}} aria-current="page"{{end}}>My posts</a>
+                <a href="/liked-posts"{{if .LikedOnly}} aria-current="page"{{end}}>Liked</a>
+                <form method="POST" action="/logout"><button class="plain">Log out {{.User.FirstName}}</button></form>
+                {{else}}
+                <a href="/login">Log in</a>
+                {{end}}
+            </nav>
             {{if .User}}
-                <span class="user-info">
-                    Welcome, {{.User.FirstName}}
-                    <span class="last-seen">{{formatLastSeen .User.LastSeen}}</span>
-                </span>
-                <a href="/create-post">New Post</a>
-                <a href="/my-posts">My Posts</a>
-                <a href="/liked-posts">Liked Posts</a>
-                <a href="/logout">Logout</a>
+            <a class="write" href="/create-post{{with .Category}}?category={{.}}{{end}}">Write a post</a>
             {{else}}
-                <a href="/login">Login</a>
-                <a href="/register">Register</a>
+            <a class="write" href="/register">Create an account</a>
             {{end}}
-        </nav>
+        </div>
+        {{block "heading" .}}{{end}}
     </header>
-    <div class="container">
+    <main id="main">
         {{block "content" .}}{{end}}
-    </div>
+    </main>
 </body>
 </html>

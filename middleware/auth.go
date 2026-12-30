@@ -23,20 +23,15 @@ func AuthMiddleware(db *sql.DB) func(http.Handler) http.Handler {
 			}
 
 			var user models.User
-			err := db.QueryRow("SELECT id, first_name, last_name, email, last_seen FROM users WHERE id = ?", userID).
-				Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email, &user.LastSeen)
+			err := db.QueryRow("SELECT id, first_name, last_name, email FROM users WHERE id = ?", userID).
+				Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email)
 			if err != nil {
-				// Fallback for databases without last_seen column
-				err = db.QueryRow("SELECT id, first_name, last_name, email FROM users WHERE id = ?", userID).
-					Scan(&user.ID, &user.FirstName, &user.LastName, &user.Email)
-				if err != nil {
-					next.ServeHTTP(w, r)
-					return
-				}
+				next.ServeHTTP(w, r)
+				return
 			}
 
 			// Update last_seen
-			_, _ = db.Exec("UPDATE users SET last_seen = ? WHERE id = ?", time.Now(), userID)
+			_, _ = db.Exec("UPDATE users SET last_seen = ? WHERE id = ?", time.Now().UTC(), userID)
 
 			ctx := context.WithValue(r.Context(), userKey, &user)
 			next.ServeHTTP(w, r.WithContext(ctx))
